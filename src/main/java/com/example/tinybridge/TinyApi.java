@@ -1,11 +1,14 @@
 package com.example.tinybridge;
 
-import com.dannyandson.tinyredstone.api.IPanelCell;
 import com.dannyandson.tinyredstone.blocks.PanelBlock;
 import com.dannyandson.tinyredstone.blocks.PanelCellPos;
 import com.dannyandson.tinyredstone.blocks.PanelTile;
 import com.dannyandson.tinyredstone.blocks.Side;
 import net.minecraft.world.entity.player.Player;
+
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
@@ -31,23 +34,38 @@ public final class TinyApi {
         };
     }
 
-    /** Серверная часть: применить выбор из GUI к клетке. */
-    public static void applyDir(Player player, SetDirPayload p) {
-        var level = player.level();
-        if (!level.isLoaded(p.panelPos())) return;
-        if (player.distanceToSqr(p.panelPos().getCenter()) > 64) return;
-        if (!(level.getBlockEntity(p.panelPos()) instanceof PanelTile tile)) return;
-        IPanelCell cell = tile.getCell(p.cellIndex());
-        if (!(cell instanceof BridgeCell bridge)) return;
-        bridge.setDir(BridgeDir.byIndex(p.dir()));
-        tile.setChanged();
-        BlockState state = tile.getBlockState();
-        level.sendBlockUpdated(p.panelPos(), state, state, 3);
-        level.updateNeighborsAt(p.panelPos(), state.getBlock());
+    /** Клетка и панель, с которыми игрок работает в открытом окне (только сервер). */
+    private record Pending(BridgeCell cell, PanelTile tile, PanelCellPos pos) {}
+    private static final Map<UUID, Pending> PENDING = new ConcurrentHashMap<>();
+
+    /** Вызывается на сервере при ПКМ по клетке: запоминаем, что именно настраивает игрок. */
+    public static void remember(Player player, BridgeCell cell, PanelCellPos pos) {
+        PENDING.put(player.getUUID(), new Pending(cell, pos.getPanelTile(), pos));
     }
 
-    /** Индекс клетки на панели, по которому сервер потом её найдёт. */
-    public static int indexOf(PanelCellPos pos) {
-        return pos.getIndex();
+    /** Мощность входящего сигнала со стороны side (0..15). */
+    public static int incomingPower(PanelCellPos pos, Side side) {
+        var neighbor = pos.getNeighbor(side);
+        return neighbor == null ? 0 : neighbor.getWeakRsOutput();
+    }
+
+    public static void forget(Player player) {
+        PENDING.remove(player.getUUID());
+    }
+
+    /** Серверная часть: применить выбор из GUI к запомненной клетке. */
+    public static void applyDir(Player player, SetDirPayload p) {
+        Pending pending = PENDING.get(player.getUUID());
+        if (pending == null) return;
+        PanelTile tile = pending.tile();
+        var level = tile.getLevel();
+        if (level == null || level != player.level()) return;
+        if (player.distanceToSqr(tile.getBlockPos().getCenter()) > 64) return;
+        pending.cell().setDir(BridgeDir.byIndex(p.dir()));
+        pending.cell().updatePower(pending.pos());
+        tile.setChanged();
+        BlockState state = tile.getBlockState();
+        level.sendBlockUpdated(tile.getBlockPos(), state, state, 3);
+        level.updateNeighborsAt(tile.getBlockPos(), state.getBlock());
     }
 }

@@ -1,6 +1,6 @@
 package com.example.tinybridge.client;
 
-import com.example.tinybridge.BridgeDir;
+import com.dannyandson.tinyredstone.blocks.Side;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.client.Minecraft;
@@ -22,7 +22,7 @@ public final class BridgeRender {
 
     private BridgeRender() {}
 
-    public static void render(PoseStack ps, MultiBufferSource buf, int light, int overlay, float alpha, BridgeDir dir) {
+    public static void render(PoseStack ps, MultiBufferSource buf, int light, int overlay, float alpha, Side out, boolean powered) {
         TextureAtlasSprite sprite = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(WHITE);
         VertexConsumer vc = buf.getBuffer(RenderType.translucent());
         Matrix4f m = ps.last().pose();
@@ -30,15 +30,18 @@ public final class BridgeRender {
         float u0 = sprite.getU0(), u1 = sprite.getU1(), v0 = sprite.getV0(), v1 = sprite.getV1();
 
         // -Z = север, +Z = юг, +X = восток, -X = запад, +Y = вверх
-        face(vc, m, ps, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, -1, col(dir == BridgeDir.NORTH), a, light, overlay, u0, u1, v0, v1); // north
-        face(vc, m, ps, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, col(dir == BridgeDir.SOUTH), a, light, overlay, u0, u1, v0, v1); // south
-        face(vc, m, ps, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, col(dir == BridgeDir.EAST), a, light, overlay, u0, u1, v0, v1);  // east
-        face(vc, m, ps, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, -1, 0, 0, col(dir == BridgeDir.WEST), a, light, overlay, u0, u1, v0, v1); // west
-        face(vc, m, ps, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, col(dir == BridgeDir.UP), a, light, overlay, u0, u1, v0, v1);    // up
-        face(vc, m, ps, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, -1, 0, GRAY, a, light, overlay, u0, u1, v0, v1);                        // down
+        face(vc, m, ps, 0, 0, 0, 1, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, -1, col(powered, out == Side.FRONT), a, light, overlay, u0, u1, v0, v1); // north
+        face(vc, m, ps, 1, 0, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 0, 0, 1, col(powered, out == Side.BACK), a, light, overlay, u0, u1, v0, v1); // south
+        face(vc, m, ps, 1, 0, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 1, 0, 0, col(powered, out == Side.RIGHT), a, light, overlay, u0, u1, v0, v1);  // east
+        face(vc, m, ps, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 1, 1, -1, 0, 0, col(powered, out == Side.LEFT), a, light, overlay, u0, u1, v0, v1); // west
+        face(vc, m, ps, 0, 1, 0, 1, 1, 0, 1, 1, 1, 0, 1, 1, 0, 1, 0, col(powered, out == Side.TOP), a, light, overlay, u0, u1, v0, v1);    // up
+        face(vc, m, ps, 0, 0, 1, 1, 0, 1, 1, 0, 0, 0, 0, 0, 0, -1, 0, col(powered, out == Side.BOTTOM), a, light, overlay, u0, u1, v0, v1);                        // down
     }
 
-    private static int col(boolean selected) { return selected ? RED : GRAY; }
+    private static final int DARK_RED = 0x601010;
+
+    /** Выбранная грань: ярко-красная, если выход активен, тёмно-красная, если погашен входным сигналом. */
+    private static int col(boolean powered, boolean selected) { return selected ? (powered ? DARK_RED : RED) : GRAY; }
 
     /** Грань по четырём вершинам (порядок обхода против часовой, если смотреть снаружи). */
     private static void face(VertexConsumer vc, Matrix4f m, PoseStack ps,
