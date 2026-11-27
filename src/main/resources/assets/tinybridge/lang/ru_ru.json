@@ -1,0 +1,9 @@
+{
+  "item.tinybridge.tiny_bridge": "Крошечный передатчик сигнала",
+  "gui.tinybridge.title": "Сторона выхода сигнала",
+  "gui.tinybridge.north": "Север",
+  "gui.tinybridge.east": "Восток",
+  "gui.tinybridge.south": "Юг",
+  "gui.tinybridge.west": "Запад",
+  "gui.tinybridge.up": "Вверх"
+}

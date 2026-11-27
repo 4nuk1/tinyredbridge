@@ -1,0 +1,5 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [ { "item": "minecraft:redstone_block" }, { "item": "minecraft:repeater" } ],
+  "result": { "id": "tinybridge:tiny_bridge", "count": 2 }
+}

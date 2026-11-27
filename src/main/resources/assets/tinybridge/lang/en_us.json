@@ -1,0 +1,9 @@
+{
+  "item.tinybridge.tiny_bridge": "Tiny Signal Bridge",
+  "gui.tinybridge.title": "Signal output side",
+  "gui.tinybridge.north": "North",
+  "gui.tinybridge.east": "East",
+  "gui.tinybridge.south": "South",
+  "gui.tinybridge.west": "West",
+  "gui.tinybridge.up": "Up"
+}
