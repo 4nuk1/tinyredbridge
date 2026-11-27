@@ -2,7 +2,7 @@ package com.example.tinybridge;
 
 import com.dannyandson.tinyredstone.api.IPanelCell;
 import com.dannyandson.tinyredstone.blocks.PanelCellPos;
-import com.dannyandson.tinyredstone.blocks.PanelTile;
+import com.dannyandson.tinyredstone.blocks.PanelCellSegment;
 import com.dannyandson.tinyredstone.blocks.Side;
 import com.example.tinybridge.client.BridgeRender;
 import com.example.tinybridge.client.ClientHooks;
@@ -41,9 +41,11 @@ public class BridgeCell implements IPanelCell {
     public boolean hasActivation() { return true; }
 
     @Override
-    public boolean onBlockActivated(PanelCellPos cellPos, PanelTile panelTile, Player player) {
+    public boolean onBlockActivated(PanelCellPos cellPos, PanelCellSegment segment, Player player) {
         if (player.level().isClientSide()) {
-            ClientHooks.openScreen(panelTile.getBlockPos(), TinyApi.indexOf(cellPos), dir);
+            ClientHooks.openScreen(dir);
+        } else {
+            TinyApi.remember(player, this, cellPos.getPanelTile());
         }
         return true;
     }

@@ -25,6 +25,5 @@ side = "BOTH"
 [[dependencies.${mod_id}]]
 modId = "tinyredstone"
 type = "required"
-versionRange = "[6.0.0,)"
 ordering = "AFTER"
 side = "BOTH"

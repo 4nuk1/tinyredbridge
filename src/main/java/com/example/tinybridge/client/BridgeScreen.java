@@ -5,7 +5,6 @@ import com.example.tinybridge.SetDirPayload;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -17,15 +16,11 @@ public class BridgeScreen extends Screen {
     private static final int W = 40, H = 20, GAP = 4;
     private static final int GRAY = 0xFF6E6E6E, RED = 0xFFD02020;
 
-    private final BlockPos panelPos;
-    private final int cellIndex;
     private BridgeDir current;
     private final Map<BridgeDir, Button> buttons = new EnumMap<>(BridgeDir.class);
 
-    public BridgeScreen(BlockPos panelPos, int cellIndex, BridgeDir current) {
+    public BridgeScreen(BridgeDir current) {
         super(Component.translatable("gui.tinybridge.title"));
-        this.panelPos = panelPos;
-        this.cellIndex = cellIndex;
         this.current = current;
     }
 
@@ -49,7 +44,7 @@ public class BridgeScreen extends Screen {
 
     private void select(BridgeDir d) {
         current = d;
-        PacketDistributor.sendToServer(new SetDirPayload(panelPos, cellIndex, d.ordinal()));
+        PacketDistributor.sendToServer(new SetDirPayload(d.ordinal()));
     }
 
     @Override
